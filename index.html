@@ -1733,6 +1733,7 @@ function renderAll(){
   renderAddForm();
   renderListToolbar();
   renderList();
+  schedulePendingRealtime();
 }
 function switchMain(next){
   if (next === state.mainView) return;
@@ -1812,6 +1813,12 @@ function saveExpanded(){
     return sbUpdate(TABLE_LOAN, loan.id, loanData(updatedLoan)).then(function(){
       var idx = state.loans.indexOf(loan);
       state.loans[idx] = updatedLoan;
+      state.loanDraft = {
+        productName: updatedLoan.productName, borrowDate: updatedLoan.borrowDate,
+        borrowQty: updatedLoan.borrowQty, borrower: updatedLoan.borrower,
+        returnDate: updatedLoan.returnDate, returnQty: updatedLoan.returnQty,
+        returner: updatedLoan.returner, note: updatedLoan.note
+      };
       state.loanSub = updatedLoan.returnDate.trim() ? "history" : "current";
       state.busy = false; setSaveState("saved");
       renderAll();
@@ -1912,6 +1919,263 @@ function deleteSelected(isLoan){
   });
 }
 
+/* ================= Supabase Realtime 即時更新 =================
+   訂閱兩張表的 postgres_changes（insert／update／delete），收到變更自動重新
+   載入對應清單，不用手動刷新。前置 SQL（在 Supabase SQL Editor 執行一次）：
+     alter publication supabase_realtime add table public.pre_schedule_items;
+     alter publication supabase_realtime add table public.loan_items;
+   尚未執行或斷線期間，改以 15 秒輪詢比對補上；訂閱成功後停止輪詢。
+   使用者正在展開編輯且有未保存修改（或正在欄位裡輸入）時不覆蓋畫面，
+   先延後並提示，保存或放棄修改後再自動套用新資料。 */
+var pendingRealtime = {pre: false, loan: false};
+var pendingToastShown = false;
+var pendingTimer = null;
+var realtimeReloading = {pre: false, loan: false};
+var realtimeSocket = null;
+var realtimeJoined = false;
+var realtimeEverJoined = false;
+var realtimeBackoffMs = 1000;
+var realtimeReconnectTimer = null;
+var realtimeHeartbeatTimer = null;
+var realtimeRef = 0;
+
+function isEditingFocus(){
+  var active = document.activeElement;
+  if (!active || !active.closest) return false;
+  if (!/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return false;
+  return Boolean(active.closest(".editor, .add-form"));
+}
+function realtimeDefer(){
+  return state.loading || state.busy || anyDirty() || isEditingFocus();
+}
+function queueRealtimeReload(kind, knownChange){
+  if (kind === "pre" || kind === "both") pendingRealtime.pre = true;
+  if (kind === "loan" || kind === "both") pendingRealtime.loan = true;
+  if (knownChange && (anyDirty() || isEditingFocus()) && !pendingToastShown) {
+    pendingToastShown = true;
+    showToast("有同事更新了資料。你正在編輯，先保留你的內容，保存或放棄修改後會自動套用新資料。");
+  }
+  schedulePendingRealtime();
+}
+function schedulePendingRealtime(delay){
+  if (pendingTimer) return;
+  if (!pendingRealtime.pre && !pendingRealtime.loan) return;
+  pendingTimer = setTimeout(function(){
+    pendingTimer = null;
+    applyPendingRealtime();
+  }, delay || 350);
+}
+function applyPendingRealtime(){
+  if (!pendingRealtime.pre && !pendingRealtime.loan) return;
+  if (realtimeDefer()) return;
+  if (state.loadError) {
+    pendingRealtime.pre = pendingRealtime.loan = false;
+    pendingToastShown = false;
+    loadAll();
+    return;
+  }
+  var kinds = [];
+  if (pendingRealtime.pre) kinds.push("pre");
+  if (pendingRealtime.loan) kinds.push("loan");
+  pendingRealtime.pre = pendingRealtime.loan = false;
+  pendingToastShown = false;
+  kinds.forEach(reloadRealtimeKind);
+}
+function canonicalList(kind, rows){
+  var dataOf = kind === "loan" ? loanData : preData;
+  return JSON.stringify(rows.slice()
+    .sort(function(a, b){ return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; })
+    .map(function(r){ return [r.id, dataOf(r)]; }));
+}
+function reloadRealtimeKind(kind){
+  if (realtimeReloading[kind]) { pendingRealtime[kind] = true; return; }
+  realtimeReloading[kind] = true;
+  var isLoan = kind === "loan";
+  /* 直接查表、不種入範例資料：同事把資料全刪掉時也要如實顯示空清單。 */
+  sbList(isLoan ? TABLE_LOAN : TABLE_PRE).then(function(records){
+    realtimeReloading[kind] = false;
+    var next = (records || []).map(isLoan ? normalizeLoan : normalizePre);
+    var current = isLoan ? state.loans : state.rows;
+    if (canonicalList(kind, next) === canonicalList(kind, current)) {
+      schedulePendingRealtime();
+      return;
+    }
+    /* 抓取期間使用者可能已開始編輯：套用前再檢查一次，不要覆蓋輸入中內容。 */
+    if (realtimeDefer()) {
+      pendingRealtime[kind] = true;
+      if ((anyDirty() || isEditingFocus()) && !pendingToastShown) {
+        pendingToastShown = true;
+        showToast("有同事更新了資料。你正在編輯，先保留你的內容，保存或放棄修改後會自動套用新資料。");
+      }
+      return;
+    }
+    var expandedGone = false;
+    if (isLoan) {
+      state.loans = next;
+      state.selectedLoanIds = new Set(Array.from(state.selectedLoanIds).filter(function(id){
+        return next.some(function(r){ return r.id === id; });
+      }));
+      if (state.selectedLoanIds.size === 0) state.confirmingDeleteLoans = false;
+      var loan = next.find(function(r){ return r.id === state.expandedLoanId; });
+      if (state.expandedLoanId && !loan) {
+        state.expandedLoanId = null; state.loanDraft = null; expandedGone = true;
+      } else if (loan) {
+        state.loanDraft = {
+          productName: loan.productName, borrowDate: loan.borrowDate, borrowQty: loan.borrowQty,
+          borrower: loan.borrower, returnDate: loan.returnDate, returnQty: loan.returnQty,
+          returner: loan.returner, note: loan.note
+        };
+      }
+    } else {
+      state.rows = next;
+      state.selectedIds = new Set(Array.from(state.selectedIds).filter(function(id){
+        return next.some(function(r){ return r.id === id; });
+      }));
+      if (state.selectedIds.size === 0) state.confirmingDelete = false;
+      var row = next.find(function(r){ return r.id === state.expandedId; });
+      if (state.expandedId && !row) {
+        state.expandedId = null; state.draft = null; expandedGone = true;
+      } else if (row) {
+        state.draft = {
+          campaign: row.campaign, name: row.name, note: row.note,
+          neededQty: row.neededQty, status: row.status,
+          qty4fHalf: row.qty4fHalf, qty3f: row.qty3f, qty1fJiahui: row.qty1fJiahui,
+          qty1fStorage: row.qty1fStorage, qty5fFreezer: row.qty5fFreezer
+        };
+      }
+    }
+    var scrollY = window.scrollY;
+    renderAll();
+    window.scrollTo(0, scrollY);
+    if (expandedGone) showToast("你正在看的這筆已被同事刪除，清單已更新。");
+    schedulePendingRealtime();
+  }).catch(function(){
+    realtimeReloading[kind] = false;
+    pendingRealtime[kind] = true;
+    schedulePendingRealtime(5000);
+  });
+}
+
+function realtimeSend(payload){
+  if (realtimeSocket && realtimeSocket.readyState === WebSocket.OPEN) {
+    realtimeSocket.send(JSON.stringify(payload));
+  }
+}
+function scheduleRealtimeReconnect(){
+  if (realtimeReconnectTimer) return;
+  var delay = realtimeBackoffMs;
+  realtimeBackoffMs = Math.min(realtimeBackoffMs * 2, 30000);
+  realtimeReconnectTimer = setTimeout(function(){
+    realtimeReconnectTimer = null;
+    connectRealtime();
+  }, delay);
+}
+function connectRealtime(){
+  if (!window.WebSocket) return;
+  if (realtimeSocket && (realtimeSocket.readyState === WebSocket.OPEN ||
+      realtimeSocket.readyState === WebSocket.CONNECTING)) return;
+  var socket;
+  try {
+    socket = new WebSocket(
+      SUPABASE_URL.replace(/^https:/, "wss:").replace(/^http:/, "ws:") +
+      "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_KEY) + "&vsn=1.0.0");
+  } catch (e) {
+    scheduleRealtimeReconnect();
+    return;
+  }
+  realtimeSocket = socket;
+  socket.onopen = function(){
+    var joinRef = String(++realtimeRef);
+    realtimeSend({
+      topic: "realtime:sample-loan-list",
+      event: "phx_join",
+      payload: {
+        config: {
+          broadcast: {ack: false, self: false},
+          presence: {key: ""},
+          postgres_changes: [
+            {event: "*", schema: "public", table: TABLE_PRE},
+            {event: "*", schema: "public", table: TABLE_LOAN}
+          ],
+          private: false
+        },
+        access_token: SUPABASE_KEY
+      },
+      ref: joinRef,
+      join_ref: joinRef
+    });
+    clearInterval(realtimeHeartbeatTimer);
+    realtimeHeartbeatTimer = setInterval(function(){
+      if (socket.readyState !== WebSocket.OPEN) return;
+      realtimeSend({topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++realtimeRef)});
+    }, 25000);
+  };
+  socket.onmessage = function(event){
+    var msg;
+    try { msg = JSON.parse(event.data); } catch (e) { return; }
+    if (!msg) return;
+    if (msg.event === "postgres_changes" && msg.payload && msg.payload.data) {
+      var table = msg.payload.data.table;
+      if (table === TABLE_PRE) queueRealtimeReload("pre", true);
+      else if (table === TABLE_LOAN) queueRealtimeReload("loan", true);
+      return;
+    }
+    if (msg.event === "system" && msg.payload && msg.payload.extension === "postgres_changes") {
+      if (msg.payload.status === "ok") {
+        var reconnected = realtimeEverJoined && !realtimeJoined;
+        realtimeJoined = true;
+        realtimeEverJoined = true;
+        realtimeBackoffMs = 1000;
+        if (reconnected) showToast("即時更新已重新連線，正在同步最新資料。");
+        /* 補上訂閱完成前、或斷線期間錯過的變更（內容相同時不重繪）。 */
+        queueRealtimeReload("both", false);
+      } else {
+        /* 表格尚未加入 supabase_realtime publication 等情況：
+           斷開後自動重試，期間靠輪詢補上，使用者跑完 SQL 不用刷新。 */
+        try { socket.close(); } catch (e) { /* 已關閉 */ }
+      }
+      return;
+    }
+    if ((msg.event === "phx_error" || msg.event === "phx_close") &&
+        msg.topic === "realtime:sample-loan-list") {
+      try { socket.close(); } catch (e) { /* 已關閉 */ }
+    }
+  };
+  socket.onerror = function(){
+    try { socket.close(); } catch (e) { /* 已關閉 */ }
+  };
+  socket.onclose = function(){
+    clearInterval(realtimeHeartbeatTimer);
+    if (realtimeSocket === socket) realtimeSocket = null;
+    if (realtimeJoined) showToast("即時更新連線中斷，正在自動重連…");
+    realtimeJoined = false;
+    scheduleRealtimeReconnect();
+  };
+}
+function reconnectRealtimeNow(){
+  if (!window.WebSocket) return;
+  if (!realtimeSocket || realtimeSocket.readyState === WebSocket.CLOSED ||
+      realtimeSocket.readyState === WebSocket.CLOSING) {
+    clearTimeout(realtimeReconnectTimer);
+    realtimeReconnectTimer = null;
+    realtimeBackoffMs = 1000;
+    connectRealtime();
+  }
+  queueRealtimeReload("both", false);
+}
+/* Realtime 尚未訂閱成功（未跑 publication SQL／斷線重連中）時的輪詢備援。 */
+setInterval(function(){
+  if (realtimeJoined || document.hidden || state.loading || state.loadError) return;
+  queueRealtimeReload("both", false);
+}, 15000);
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) reconnectRealtimeNow();
+});
+window.addEventListener("online", reconnectRealtimeNow);
+document.addEventListener("focusout", function(){
+  if (pendingRealtime.pre || pendingRealtime.loan) schedulePendingRealtime(300);
+});
+
 /* ================= 初始化 ================= */
 document.getElementById("navSamples").addEventListener("click", function(){ switchMain("samples"); });
 document.getElementById("navLoans").addEventListener("click", function(){ switchMain("loans"); });
@@ -1927,6 +2191,7 @@ setInterval(function(){
   if (t !== state.today) { state.today = t; renderAll(); }
 }, 60000);
 loadAll();
+connectRealtime();
 </script>
 </body>
 </html>
