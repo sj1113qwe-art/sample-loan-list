@@ -1300,8 +1300,8 @@ function renderHeader(){
   navL.setAttribute("aria-label", "借品清單，目前共 " + unret + " 筆");
   var search = document.getElementById("searchInput");
   search.setAttribute("aria-label", state.mainView === "loans" ? "搜尋借品" : "搜尋產品");
+  /* 月曆記事與清單無關，預排／借品兩個檢視都顯示同一個按鈕、開同一份記事 */
   var calBtn = document.getElementById("calendarBtn");
-  calBtn.hidden = state.mainView !== "samples";
   var thisMonthNotes = state.calendarNotes.filter(function(n){
     return (n.noteType === "month" ? n.month : n.date.slice(0, 7)) === state.today.slice(0, 7);
   }).length;
