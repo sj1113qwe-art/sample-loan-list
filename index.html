@@ -315,11 +315,25 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
 .cal-month-strip-label{display:inline-flex;align-items:center;gap:.3125rem;flex-shrink:0;
   font-size:.8125rem;font-weight:800;color:var(--warn)}
 .cal-month-strip-label .dot{width:.5rem;height:.5rem;border-radius:999px;background:var(--highlight)}
-.cal-month-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+.cal-month-chip{display:inline-flex;align-items:center;gap:.125rem;max-width:100%;min-width:0;
   border:1px solid color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:999px;
-  background:var(--surface);color:var(--text);padding:.3125rem .75rem;
-  font-size:.875rem;font-weight:700;line-height:1.35;text-align:left}
-.cal-month-chip:hover:not(:disabled){background:var(--warn-bg)}
+  background:var(--surface);color:var(--text);padding:.1875rem .25rem .1875rem .75rem;
+  font-size:.875rem;font-weight:700;line-height:1.35}
+.cal-month-chip:hover{background:var(--warn-bg)}
+.cal-month-chip.is-confirming{border-color:color-mix(in srgb,var(--danger) 55%,transparent);
+  background:var(--danger-bg)}
+.cal-month-chip-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.cal-month-chip.is-confirming .cal-month-chip-text{cursor:default;color:var(--danger)}
+.cal-chip-icon{display:grid;place-items:center;flex-shrink:0;width:2rem;height:2rem;min-height:2rem;
+  border-radius:999px;color:var(--dim)}
+.cal-chip-icon svg{width:15px;height:15px;pointer-events:none}
+.cal-chip-icon:hover:not(:disabled){background:var(--surface);color:var(--accent)}
+.cal-chip-icon.danger:hover:not(:disabled){background:var(--danger-bg);color:var(--danger)}
+.cal-chip-icon:disabled{opacity:.4;cursor:default}
+.cal-chip-confirm{flex-shrink:0;border-radius:999px;padding:.3125rem .75rem;min-height:2rem;
+  font-size:.8125rem;font-weight:800}
+.cal-chip-confirm.cancel{background:transparent;color:var(--dim)}
+.cal-chip-confirm.cancel:hover:not(:disabled){background:var(--surface);color:var(--text)}
 .cal-weekrow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3125rem}
 @media(min-width:640px){.cal-weekrow,.cal-grid{gap:.5rem}}
 .cal-weekrow{margin-top:.75rem;text-align:center;font-size:.875rem;font-weight:700;color:var(--dim)}
@@ -2417,12 +2431,10 @@ function renderCalendar(){
   /* 兩個記事面板放在月份切換列之下、格子區之上，點格子換日直接在上方看當日記事。 */
   var panels = el('<div class="cal-panels"></div>');
 
-  var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月可能發生記事"></section>');
-  var monthHead = el('<div class="cal-panel-head"><h3>本月可能發生</h3>' +
+  var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月預排記事"></section>');
+  var monthHead = el('<div class="cal-panel-head"><h3>本月預排</h3>' +
     '<span class="cal-count">' + monthNotes.length + " 則</span></div>");
   monthPanel.appendChild(monthHead);
-  monthPanel.appendChild(el('<p class="cal-panel-sub">' + year + " 年 " + month +
-    " 月裡還沒確定哪一天、可能會發生的事。點記事可編輯。</p>"));
   if (monthNotes.length === 0) {
     monthPanel.appendChild(el('<p class="cal-empty">這個月還沒有「本月可能」的記事。</p>'));
   } else {
@@ -2486,22 +2498,73 @@ function renderCalendar(){
     modal.appendChild(banner);
   }
 
-  /* 本月可能記事直接掛在格子區上方橫跨整月的一列，點標籤即可編輯；
-     上方兩個面板只顯示文字，點記事本身開編輯表單。 */
+  /* 本月可能記事直接掛在格子區上方橫跨整月的一列；每則標籤右邊有
+     鉛筆（編輯，展開下方下拉表單）與 ✕（刪除，先在標籤上確認）兩顆小按鈕。
+     上方兩個面板只顯示文字，點記事本身開編輯表單、表單內可刪。 */
   if (monthNotes.length > 0) {
     var strip = el('<div class="cal-month-strip" role="group" aria-label="' +
-      year + " 年 " + month + ' 月本月可能記事，點按可編輯"></div>');
-    strip.appendChild(el('<span class="cal-month-strip-label"><span class="dot"></span>本月可能</span>'));
+      year + " 年 " + month + ' 月本月預排記事"></div>');
+    strip.appendChild(el('<span class="cal-month-strip-label"><span class="dot"></span>本月預排</span>'));
     monthNotes.forEach(function(note){
-      var chip = el('<button type="button" class="cal-month-chip"></button>');
-      chip.textContent = note.text;
-      chip.title = note.text;
-      chip.disabled = state.busy || Boolean(state.calendarEditor);
-      chip.setAttribute("data-cal-anchor", "strip:" + note.id);
-      chip.setAttribute("aria-label", "編輯本月可能記事：" + note.text);
-      chip.addEventListener("click", function(){
-        startEditCalendarNote(note, "strip:" + note.id);
-      });
+      var locked = state.busy || Boolean(state.calendarEditor);
+      var confirming = !state.calendarEditor && state.calendarConfirmDeleteId === note.id;
+      var chip = el('<span class="cal-month-chip' + (confirming ? " is-confirming" : "") + '"></span>');
+      var chipText = el('<span class="cal-month-chip-text"></span>');
+      chipText.textContent = confirming ? "確定刪除「" + note.text + "」？" : note.text;
+      chipText.title = note.text;
+      if (!confirming) {
+        chipText.addEventListener("click", function(){
+          if (state.busy || state.calendarEditor) return;
+          startEditCalendarNote(note, "strip:" + note.id);
+        });
+      }
+      chip.appendChild(chipText);
+      if (confirming) {
+        var confirmBtn = el('<button type="button" class="btn-danger cal-chip-confirm" ' +
+          'data-strip-confirm-delete="' + note.id + '">確定刪除</button>');
+        confirmBtn.disabled = state.busy;
+        confirmBtn.setAttribute("aria-label", "確定刪除本月預排記事：" + note.text);
+        confirmBtn.addEventListener("click", function(){ deleteCalendarNote(note.id); });
+        chip.appendChild(confirmBtn);
+        var cancelBtn = el('<button type="button" class="cal-chip-confirm cancel">取消</button>');
+        cancelBtn.disabled = state.busy;
+        cancelBtn.addEventListener("click", function(){
+          state.calendarConfirmDeleteId = null;
+          renderCalendarOnly();
+          var btn = document.querySelector('[data-strip-delete="' + note.id + '"]');
+          if (btn) btn.focus();
+        });
+        chip.appendChild(cancelBtn);
+      } else {
+        var editBtn = el('<button type="button" class="cal-chip-icon" aria-hidden="false">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>' +
+          '<path d="m15 5 4 4"/></svg></button>');
+        editBtn.disabled = locked;
+        editBtn.title = "編輯這則記事";
+        editBtn.setAttribute("data-cal-anchor", "strip:" + note.id);
+        editBtn.setAttribute("aria-label", "編輯本月預排記事：" + note.text);
+        editBtn.addEventListener("click", function(){
+          startEditCalendarNote(note, "strip:" + note.id);
+        });
+        chip.appendChild(editBtn);
+        var deleteBtn = el('<button type="button" class="cal-chip-icon danger" ' +
+          'data-strip-delete="' + note.id + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>');
+        deleteBtn.disabled = locked;
+        deleteBtn.title = "刪除這則記事";
+        deleteBtn.setAttribute("aria-label", "刪除本月預排記事：" + note.text);
+        deleteBtn.addEventListener("click", function(){
+          if (state.busy || state.calendarEditor) return;
+          state.calendarConfirmDeleteId = note.id;
+          renderCalendarOnly();
+          var btn = document.querySelector('[data-strip-confirm-delete="' + note.id + '"]');
+          if (btn) btn.focus();
+        });
+        chip.appendChild(deleteBtn);
+      }
       strip.appendChild(chip);
     });
     modal.appendChild(strip);
