@@ -786,7 +786,7 @@ var state = {
   rows: [], loans: [],
   mainView: "samples", sampleSub: "current", loanSub: "current",
   search: "", statusFilter: "all",
-  sortMode: "campaign-nearest", loanSortMode: "borrow-oldest",
+  sortMode: "short-first", loanSortMode: "borrow-oldest",
   today: todayISO(),
   showAddForm: false, showAddLoanForm: false,
   expandedId: null, expandedLoanId: null,
@@ -978,12 +978,10 @@ function visibleRows(){
       return byName !== 0 ? byName : byCampaign(a, b, false);
     }
     if (state.sortMode === "short-first") {
-      var rank = {short: 0, unset: 1, enough: 2};
-      var byRank = rank[a.status] - rank[b.status];
-      if (byRank !== 0) return byRank;
-      function shortage(r){ return r.neededQty === null ? 0 : Math.max(0, r.neededQty - foundTotal(r)); }
-      var byShortage = shortage(b) - shortage(a);
-      return byShortage !== 0 ? byShortage : byCampaign(a, b, false);
+      /* 預設排序：手動狀態「不足」排最前，其次依檔期最近；
+         需求未知與足夠都在不足之後，一併依檔期排。 */
+      var byShort = (a.status === "short" ? 0 : 1) - (b.status === "short" ? 0 : 1);
+      return byShort !== 0 ? byShort : byCampaign(a, b, false);
     }
     return byCampaign(a, b, false);
   });
@@ -1510,7 +1508,7 @@ function renderListToolbar(){
   select.setAttribute("aria-label", isLoan ? "借品排序方式" : "排序方式");
   var options = isLoan
     ? [["borrow-oldest","借用日期最早"],["borrow-nearest","借用日期最近"],["return-nearest","歸還日期最近"],["name","產品名稱"],["borrower","借用人"]]
-    : [["campaign-nearest","檔期最近"],["campaign-farthest","檔期最遠"],["short-first","不足優先"],["name","產品名稱"]];
+    : [["short-first","不足優先"],["campaign-nearest","檔期最近"],["campaign-farthest","檔期最遠"],["name","產品名稱"]];
   select.innerHTML = options.map(function(o){
     return '<option value="' + o[0] + '">' + o[1] + '</option>';
   }).join("");
