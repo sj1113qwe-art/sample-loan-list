@@ -168,6 +168,8 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
 .pill-unset{background:var(--warn-bg);color:var(--warn)}
 .pill-returned{background:var(--ok-bg);color:var(--ok)}
 .pill-unreturned{background:var(--danger-bg);color:var(--danger)}
+.qty-chip{display:inline-flex;align-items:center;border-radius:999px;background:var(--accent-soft);
+  padding:.25rem .625rem;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
 .card-meta{font-size:1rem;color:var(--dim);font-variant-numeric:tabular-nums;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
 .chevron{margin-left:auto;display:grid;place-items:center;width:1.75rem;height:1.75rem;flex-shrink:0;border-radius:.75rem;
   background:var(--row-alt);color:var(--dim);transition:all .3s ease}
@@ -1546,7 +1548,8 @@ function buildLoanCard(row, index){
     '<span class="card-name">' + esc(displayName) + '</span>' +
     '<span class="status-pill ' + (returned ? "pill-returned" : "pill-unreturned") + '">' +
       '<span class="dot" aria-hidden="true"></span>' + (returned ? "已歸還" : "未歸還") + '</span>' +
-    (borrowSummary ? '<span class="card-meta">借用：' + esc(borrowSummary) + '</span>' : "") +
+    (row.borrowQty.trim() ? '<span class="qty-chip">' + esc(row.borrowQty.trim()) + '</span>' : "") +
+    (row.borrower.trim() ? '<span class="card-meta">' + esc(row.borrower.trim()) + '</span>' : "") +
     (returnSummary ? '<span class="card-meta">歸還：' + esc(returnSummary) + '</span>' : "") +
     (row.note.trim() ? '<span class="card-meta">備註：' + esc(row.note.trim()) + '</span>' : "") +
     '<span class="chevron" aria-hidden="true">' + ICONS.chevron + '</span>';
