@@ -376,10 +376,10 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
   <div class="hero-inner wrap">
     <h1 class="hero-card ios-glass ios-shadow" id="heroTitle" aria-label="廣告組樣品管理系統，預排檔期商品">
       <span class="hero-title font-display" aria-hidden="true">廣告組樣品管理系統</span>
-      <span class="hero-subtitle" aria-hidden="true">預排檔期商品</span>
+      <span class="hero-subtitle" id="heroSubtitle" aria-hidden="true">預排檔期商品</span>
       <span class="hero-count" aria-hidden="true">
         <span class="hero-num font-display" id="heroNum">0</span>
-        <span class="hero-unit">個</span>
+        <span class="hero-unit" id="heroUnit">個</span>
       </span>
     </h1>
     <div class="hero-dots" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -1055,9 +1055,11 @@ function labeledDiv(labelText, control){
 
 /* ================= 畫面渲染 ================= */
 var heroDisplayed = 0, heroRaf = null;
-function animateHeroCount(target){
+function animateHeroCount(target, label, unit){
   var numEl = document.getElementById("heroNum");
-  document.getElementById("heroTitle").setAttribute("aria-label", "廣告組樣品管理系統，預排檔期商品 " + target + " 個");
+  document.getElementById("heroSubtitle").textContent = label;
+  document.getElementById("heroUnit").textContent = unit;
+  document.getElementById("heroTitle").setAttribute("aria-label", "廣告組樣品管理系統，" + label + " " + target + " " + unit);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     heroDisplayed = target; numEl.textContent = target; return;
   }
@@ -1092,7 +1094,8 @@ function renderHeader(){
   var addBtn = document.getElementById("addBtn");
   addBtn.innerHTML = ICONS.plus + (state.mainView === "loans" ? "新增借品" : "新增產品");
   addBtn.disabled = state.busy || state.loading || Boolean(state.loadError);
-  animateHeroCount(cur);
+  if (state.mainView === "loans") animateHeroCount(unret, "借品未歸還", "筆");
+  else animateHeroCount(cur, "預排檔期商品", "個");
 }
 
 function subSwitch(prefix, unit, value, curCount, histCount, onChange){
