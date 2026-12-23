@@ -364,15 +364,12 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
 .cal-chip.more{background:transparent;color:var(--dim);padding-left:.125rem}
 .cal-chip.more:hover:not(:disabled){box-shadow:none;color:var(--text);text-decoration:underline}
 .cal-panels{display:grid;gap:.875rem;margin-top:.75rem}
-@media(min-width:760px){.cal-panels{grid-template-columns:1fr 1fr}}
-@media(max-width:759px){#calDayPanel{order:-1}}
 .cal-panel{border:1px solid var(--border);border-radius:1.125rem;padding:.875rem;
   background:color-mix(in srgb,var(--row-alt) 45%,transparent);scroll-margin-top:.75rem}
 .cal-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .cal-panel-head h3{font-size:1.0625rem;font-weight:900;margin:0}
 .cal-panel-head .cal-count{border-radius:999px;padding:.125rem .5625rem;font-size:.8125rem;
   font-weight:800;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--dim)}
-.cal-panel-sub{margin-top:.25rem;font-size:.875rem;color:var(--dim)}
 .cal-note-list{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
 .cal-note{border:1px solid var(--border);border-radius:.875rem;background:var(--surface);padding:.625rem .75rem;
   cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
@@ -797,7 +794,7 @@ var state = {
   calendarNotes: [], calendarOpen: false,
   calendarYear: Number(todayISO().slice(0, 4)), calendarMonth: Number(todayISO().slice(5, 7)),
   calendarSelectedDate: todayISO(),
-  calendarEditor: null, calendarConfirmDeleteId: null
+  calendarEditor: null, calendarConfirmDeleteId: null, calendarExpandedDate: null
 };
 var addDraft = null, addLoanDraft = null;
 
@@ -2370,11 +2367,9 @@ function renderCalendar(){
      目前畫面（換了月份／日期），表單退回圖例列下方，不會消失。 */
   var editorAnchor = state.calendarEditor ? state.calendarEditor.anchor : null;
   var monthNotes = calMonthNotes(viewedKey);
-  var selectedISO = state.calendarSelectedDate;
-  var dayNotes = calDateNotes(selectedISO);
   function anchorNoteVisible(prefix){
     var id = editorAnchor.slice(prefix.length);
-    return monthNotes.concat(dayNotes).some(function(n){ return n.id === id; });
+    return monthNotes.some(function(n){ return n.id === id; });
   }
   var gridFirstWeekday = new Date(year, month - 1, 1).getDay();
   var gridDaysInMonth = new Date(year, month, 0).getDate();
@@ -2422,7 +2417,8 @@ function renderCalendar(){
     btn.disabled = state.busy || state.loading || Boolean(state.loadError) ||
       (Boolean(state.calendarEditor) && !isOpen);
   }
-  /* 兩個記事面板放在月份切換列之下、格子區之上，點格子換日直接在上方看當日記事。 */
+  /* 「本月預排」面板放在月份切換列之下、格子區之上；確切日期記事直接
+     顯示在格子裡，不另設當日面板。 */
   var panels = el('<div class="cal-panels"></div>');
 
   var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月預排記事"></section>');
@@ -2450,25 +2446,6 @@ function renderCalendar(){
     monthPanel.appendChild(monthList);
   }
   panels.appendChild(monthPanel);
-
-  var dayPanel = el('<section class="cal-panel" id="calDayPanel" aria-label="選取日期記事"></section>');
-  var dayHead = el('<div class="cal-panel-head"><h3>' + esc(formatDate(selectedISO)) +
-    "（週" + calWeekdayName(selectedISO) + "）" +
-    (selectedISO === state.today ? "・今天" : "") + '</h3>' +
-    '<span class="cal-count">' + dayNotes.length + " 則</span></div>");
-  dayPanel.appendChild(dayHead);
-  dayPanel.appendChild(el('<p class="cal-panel-sub">確切在這一天發生的事。點月曆格子就能在那天新增記事，點記事可編輯。</p>'));
-  if (dayNotes.length === 0) {
-    dayPanel.appendChild(el('<p class="cal-empty">這一天還沒有記事。</p>'));
-  } else {
-    var dayList = el('<ul class="cal-note-list"></ul>');
-    dayNotes.forEach(function(note){
-      dayList.appendChild(buildCalendarNoteItem(note));
-      if (editorAnchor === "note:" + note.id) placeEditor(dayList, "li");
-    });
-    dayPanel.appendChild(dayList);
-  }
-  panels.appendChild(dayPanel);
   modal.appendChild(panels);
 
   var addRow = el('<div class="cal-addrow"></div>');
@@ -2497,7 +2474,7 @@ function renderCalendar(){
 
   /* 本月可能記事直接掛在格子區上方橫跨整月的一列；每則標籤右邊有
      鉛筆（編輯，展開下方下拉表單）與 ✕（刪除，先在標籤上確認）兩顆小按鈕。
-     上方兩個面板只顯示文字，點記事本身開編輯表單、表單內可刪。 */
+     上方「本月預排」面板只顯示文字，點記事本身開編輯表單、表單內可刪。 */
   if (monthNotes.length > 0) {
     var strip = el('<div class="cal-month-strip" role="group" aria-label="' +
       year + " 年 " + month + ' 月本月預排記事"></div>');
@@ -2599,7 +2576,9 @@ function renderCalendar(){
           : "，沒有記事") +
         "，點按在這一天新增記事");
       cell.appendChild(el('<span class="cal-daynum">' + dayDate.getDate() + "</span>"));
-      var shown = notes.length > 3 ? notes.slice(0, 2) : notes;
+      /* 記事超過 3 則先收起，點「＋N 則」就在格子裡展開全部（點記事編輯）。 */
+      var cellExpanded = state.calendarExpandedDate === iso;
+      var shown = notes.length > 3 && !cellExpanded ? notes.slice(0, 2) : notes;
       shown.forEach(function(note){
         var chip = el('<button type="button" class="cal-chip"></button>');
         chip.textContent = note.text;
@@ -2616,20 +2595,22 @@ function renderCalendar(){
         });
         cell.appendChild(chip);
       });
-      if (notes.length > shown.length) {
-        var moreBtn = el('<button type="button" class="cal-chip more">＋' +
-          (notes.length - shown.length) + " 則</button>");
-        moreBtn.setAttribute("aria-label", "查看這一天全部 " + notes.length + " 則記事");
+      if (notes.length > 3) {
+        var moreBtn = el('<button type="button" class="cal-chip more">' +
+          (cellExpanded ? "收合" : "＋" + (notes.length - shown.length) + " 則") + "</button>");
+        moreBtn.setAttribute("data-cal-more", iso);
+        moreBtn.setAttribute("aria-expanded", String(cellExpanded));
+        moreBtn.setAttribute("aria-label", cellExpanded
+          ? "收合這一天的記事"
+          : "在格子裡展開這一天全部 " + notes.length + " 則記事");
         moreBtn.addEventListener("click", function(e){
           e.stopPropagation();
           if (!inMonth) setCalendarView(dayDate.getFullYear(), dayDate.getMonth() + 1, iso);
           else state.calendarSelectedDate = iso;
+          state.calendarExpandedDate = cellExpanded ? null : iso;
           renderCalendarOnly();
-          var panel = document.getElementById("calDayPanel");
-          if (panel) panel.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-            block: "start"
-          });
+          var btn = document.querySelector('[data-cal-more="' + iso + '"]');
+          if (btn) btn.focus();
         });
         cell.appendChild(moreBtn);
       }
