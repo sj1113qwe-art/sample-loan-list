@@ -2437,15 +2437,15 @@ function renderCalendar(){
 
   var addRow = el('<div class="cal-addrow"></div>');
   var addMonthBtn = el('<button type="button" class="cal-add-btn cal-add-month">' +
-    ICONS.plus + "本月可能" + chevHtml + "</button>");
+    ICONS.plus + "本月大事" + chevHtml + "</button>");
   setupAddBtn(addMonthBtn, "top-month");
-  addMonthBtn.setAttribute("aria-label", "新增本月可能記事（" + year + " 年 " + month + " 月）");
+  addMonthBtn.setAttribute("aria-label", "新增本月大事記事（" + year + " 年 " + month + " 月）");
   addMonthBtn.addEventListener("click", function(){
     startAddCalendarNote("month", null, "top-month");
   });
   addRow.appendChild(addMonthBtn);
   var addDateBtn = el('<button type="button" class="cal-add-btn cal-add-date">' +
-    ICONS.plus + "確切日期" + chevHtml + "</button>");
+    ICONS.plus + "新增" + chevHtml + "</button>");
   setupAddBtn(addDateBtn, "top-date");
   addDateBtn.setAttribute("aria-label", "新增確切日期記事");
   addDateBtn.addEventListener("click", function(){
