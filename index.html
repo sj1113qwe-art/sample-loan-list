@@ -266,6 +266,113 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
 .error-card .detail{margin-top:.5rem;font-size:.8125rem;color:var(--dim);overflow-wrap:anywhere}
 .error-card .btn-primary{margin-top:1rem}
 
+
+/* ---------- 月曆記事 ---------- */
+.btn-calendar{display:inline-flex;align-items:center;gap:.375rem;flex-shrink:0;border-radius:999px;
+  background:var(--input-bg);padding:.625rem .9375rem;font-size:.875rem;font-weight:800;color:var(--accent)}
+.btn-calendar:hover:not(:disabled){background:var(--accent-soft)}
+.btn-calendar:disabled{opacity:.5}
+.btn-calendar svg{width:16px;height:16px;vertical-align:-2px}
+.btn-calendar .cnt{opacity:.7;font-variant-numeric:tabular-nums}
+.cal-backdrop{z-index:45;padding:.75rem}
+@media(min-width:640px){.cal-backdrop{padding:1.5rem}}
+.cal-modal{width:100%;max-width:56rem;max-height:calc(100dvh - 1.5rem);overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid var(--border);background:var(--surface);border-radius:1.5rem;padding:1rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop-in .32s cubic-bezier(.22,1,.36,1) backwards;
+  padding-bottom:max(1rem,env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.cal-modal{max-height:calc(100dvh - 3rem);padding:1.5rem}}
+.cal-modal button:disabled{opacity:.45}
+.cal-top{display:flex;align-items:flex-start;gap:.75rem}
+.cal-top h2{font-size:1.375rem;font-weight:900}
+.cal-top .cal-sub{margin-top:.125rem;font-size:.875rem;color:var(--dim)}
+.cal-close{margin-left:auto;display:grid;place-items:center;width:2.5rem;height:2.5rem;flex-shrink:0;
+  border-radius:999px;background:var(--row-alt);color:var(--dim);font-size:1rem;font-weight:700}
+.cal-close:hover{color:var(--text)}
+.cal-navrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
+.cal-month-title{min-width:8.5rem;text-align:center;font-size:1.25rem;font-weight:900;font-variant-numeric:tabular-nums}
+.cal-navbtn{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:999px;
+  background:var(--input-bg);color:var(--accent);font-size:1.25rem;font-weight:800}
+.cal-navbtn:hover:not(:disabled){background:var(--accent-soft)}
+.cal-today-btn{border-radius:999px;background:var(--input-bg);padding:.5rem .9375rem;
+  font-size:.875rem;font-weight:700;color:var(--accent)}
+.cal-today-btn:hover:not(:disabled){background:var(--accent-soft)}
+.cal-addrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
+.cal-add-btn{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.5625rem 1rem;
+  font-size:.9375rem;font-weight:800}
+.cal-add-btn svg{vertical-align:-2px}
+.cal-add-month{background:var(--warn-bg);color:var(--warn)}
+.cal-add-date{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 14px rgba(11,60,93,.28)}
+.cal-add-btn:hover:not(:disabled){filter:brightness(1.06)}
+.cal-legend{margin-left:auto;display:flex;flex-wrap:wrap;gap:.75rem;font-size:.8125rem;color:var(--dim)}
+.cal-legend span{display:inline-flex;align-items:center;gap:.3125rem}
+.cal-legend .swatch{width:.75rem;height:.75rem;border-radius:.25rem;flex-shrink:0}
+.cal-legend .swatch-date{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal-legend .swatch-month{background:var(--warn-bg);box-shadow:inset 0 0 0 1px var(--highlight)}
+.cal-weekrow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3125rem}
+@media(min-width:640px){.cal-weekrow,.cal-grid{gap:.5rem}}
+.cal-weekrow{margin-top:.75rem;text-align:center;font-size:.875rem;font-weight:700;color:var(--dim)}
+.cal-weekrow span{padding:.25rem 0}
+.cal-weekrow .sun{color:var(--danger)}
+.cal-grid{margin-top:.25rem}
+.cal-cell{display:flex;flex-direction:column;align-items:stretch;gap:.25rem;min-width:0;min-height:4.875rem;
+  border:1px solid var(--border);border-radius:.875rem;background:var(--surface);padding:.375rem;text-align:left}
+@media(min-width:640px){.cal-cell{min-height:6.375rem;padding:.5rem}}
+.cal-cell:hover{border-color:var(--dim)}
+.cal-cell.other{opacity:.45;background:color-mix(in srgb,var(--row-alt) 55%,transparent)}
+.cal-cell.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));
+  box-shadow:inset 0 0 0 1px var(--accent)}
+.cal-daynum{align-self:flex-start;display:grid;place-items:center;min-width:1.5rem;height:1.5rem;padding:0 .25rem;
+  border-radius:999px;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums}
+.cal-cell.sun .cal-daynum{color:var(--danger)}
+.cal-cell.today .cal-daynum{background:var(--accent);color:var(--on-accent)}
+.cal-cell.today.sun .cal-daynum{color:var(--on-accent)}
+.cal-chip{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border-radius:.4375rem;background:var(--accent-soft);color:var(--accent);
+  padding:.1875rem .375rem;font-size:.6875rem;font-weight:700;line-height:1.35}
+@media(min-width:640px){.cal-chip{font-size:.8125rem}}
+.cal-chip.more{background:transparent;color:var(--dim);padding-left:.125rem}
+.cal-panels{display:grid;gap:.875rem;margin-top:1.125rem}
+@media(min-width:760px){.cal-panels{grid-template-columns:1fr 1fr}}
+@media(max-width:759px){#calDayPanel{order:-1}}
+.cal-panel{border:1px solid var(--border);border-radius:1.125rem;padding:.875rem;
+  background:color-mix(in srgb,var(--row-alt) 45%,transparent);scroll-margin-top:.75rem}
+.cal-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.cal-panel-head h3{font-size:1.0625rem;font-weight:900;margin:0}
+.cal-panel-head .cal-count{border-radius:999px;padding:.125rem .5625rem;font-size:.8125rem;
+  font-weight:800;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--dim)}
+.cal-panel-head .cal-panel-add{margin-left:auto;border-radius:999px;padding:.375rem .8125rem;
+  font-size:.875rem;font-weight:800}
+.cal-panel-sub{margin-top:.25rem;font-size:.875rem;color:var(--dim)}
+.cal-note-list{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+.cal-note{border:1px solid var(--border);border-radius:.875rem;background:var(--surface);padding:.625rem .75rem}
+.cal-note.month-note{border-color:color-mix(in srgb,var(--highlight) 55%,transparent)}
+.cal-note p{font-size:1rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cal-note-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;margin-top:.5rem}
+.cal-note-actions .spacer{flex:1}
+.cal-mini-btn{border-radius:999px;padding:.3125rem .8125rem;font-size:.875rem;font-weight:700;
+  background:var(--input-bg);color:var(--accent)}
+.cal-mini-btn:hover:not(:disabled){background:var(--accent-soft)}
+.cal-mini-btn.danger{background:transparent;color:var(--danger)}
+.cal-mini-btn.danger:hover:not(:disabled){background:var(--danger-bg)}
+.cal-confirm-msg{font-size:.875rem;font-weight:700;color:var(--danger)}
+.cal-empty{margin-top:.75rem;border:1px dashed var(--border);border-radius:.875rem;
+  padding:1rem .75rem;text-align:center;font-size:.9375rem;color:var(--dim)}
+.cal-editor{margin-top:1rem;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  border-radius:1.125rem;padding:1rem;background:color-mix(in srgb,var(--accent-soft) 45%,var(--surface));
+  animation:slide-down .32s cubic-bezier(.22,1,.36,1) backwards}
+.cal-editor h3{font-size:1.125rem;font-weight:900;margin:0}
+.cal-editor .field{margin-top:.875rem}
+.cal-editor textarea{min-height:5.5rem;resize:vertical}
+.cal-type-picker{margin-top:.5rem}
+.cal-month-stepper{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
+.cal-month-stepper strong{min-width:8rem;text-align:center;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.cal-hint{margin-top:.4375rem;font-size:.875rem;color:var(--dim)}
+.cal-state{margin-top:.875rem;border:1px dashed var(--border);border-radius:1.125rem;
+  padding:1rem .875rem;text-align:center;color:var(--dim)}
+.cal-state p{line-height:1.65}
+.cal-state .btn-primary{margin-top:.75rem}
+@media(max-width:639px){.cal-month-title{min-width:7rem;font-size:1.125rem;white-space:nowrap}.cal-navbtn{width:2.375rem;height:2.375rem}.cal-today-btn{padding:.4375rem .75rem}.cal-legend{display:none}.cal-top .cal-sub{font-size:.8125rem}}
+
 /* ---------- 警告對話框／Toast ---------- */
 .modal-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
   background:rgba(0,0,0,.55);padding:1rem;animation:backdrop-fade .25s ease backwards}
@@ -395,6 +502,7 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
         <button type="button" id="navSamples" aria-pressed="true"></button>
         <button type="button" id="navLoans" aria-pressed="false"></button>
       </nav>
+      <button type="button" class="btn-calendar" id="calendarBtn"></button>
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="searchInput" class="field-input" type="text" aria-label="搜尋產品" />
@@ -413,6 +521,7 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
   <div id="listWrap"></div>
 </main>
 
+<div id="calendarWrap"></div>
 <div id="modalWrap"></div>
 <div id="toastWrap"></div>
 
@@ -631,7 +740,11 @@ var state = {
   draft: null, loanDraft: null,
   selectedIds: new Set(), selectedLoanIds: new Set(),
   confirmingDelete: false, confirmingDeleteLoans: false,
-  busy: false
+  busy: false,
+  calendarNotes: [], calendarOpen: false,
+  calendarYear: Number(todayISO().slice(0, 4)), calendarMonth: Number(todayISO().slice(5, 7)),
+  calendarSelectedDate: todayISO(),
+  calendarEditor: null, calendarConfirmDeleteId: null
 };
 var addDraft = null, addLoanDraft = null;
 
@@ -674,6 +787,44 @@ function loanData(row){
     returnQty: row.returnQty, returner: row.returner, note: row.note};
 }
 
+/* 月曆記事與產品無關，是獨立的一般記事；借用 pre_schedule_items 表存
+   kind='calendar_note' 的列，產品清單渲染時排除（state.rows 只放產品）。
+   noteType='month' 只綁月份（本月可能發生），'date' 綁確切日期。 */
+function normalizeCalendarNote(rec, index){
+  var d = (rec && rec.data) || {};
+  var noteType = d.noteType === "month" ? "month" : (d.noteType === "date" ? "date" : null);
+  var month = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(d.month || "")) ? String(d.month) : "";
+  var date = dateISO(d.date) || "";
+  var text = String(d.text || "");
+  if (!noteType || !text.trim()) return null;
+  if (noteType === "month" && !month) return null;
+  if (noteType === "date" && !date) return null;
+  return {
+    id: rec.id,
+    seq: typeof d.seq === "number" ? d.seq : index,
+    noteType: noteType, month: month, date: date, text: text
+  };
+}
+function calendarNoteData(note){
+  return {kind: "calendar_note", noteType: note.noteType,
+    month: note.noteType === "month" ? note.month : "",
+    date: note.noteType === "date" ? note.date : "",
+    text: note.text, seq: note.seq};
+}
+function isCalendarNoteRecord(rec){
+  return Boolean(rec && rec.data && rec.data.kind === "calendar_note");
+}
+function splitPreRecords(records){
+  var productRecords = [], noteRecords = [];
+  (records || []).forEach(function(rec){
+    if (isCalendarNoteRecord(rec)) noteRecords.push(rec); else productRecords.push(rec);
+  });
+  return {
+    rows: productRecords.map(normalizePre),
+    notes: noteRecords.map(normalizeCalendarNote).filter(Boolean)
+  };
+}
+
 function loadTable(table, seed, idPrefix){
   return sbList(table).then(function(records){
     if (records && records.length > 0) return records;
@@ -695,14 +846,16 @@ function loadAll(){
     loadTable(TABLE_PRE, SEED_PRE, "11111111"),
     loadTable(TABLE_LOAN, SEED_LOANS, "22222222")
   ]).then(function(results){
-    state.rows = (results[0] || []).map(normalizePre);
+    var pre = splitPreRecords(results[0]);
+    state.rows = pre.rows;
+    state.calendarNotes = pre.notes;
     state.loans = (results[1] || []).map(normalizeLoan);
     state.loading = false;
     renderAll();
   }).catch(function(err){
     state.loading = false;
     state.loadError = err;
-    state.rows = []; state.loans = [];
+    state.rows = []; state.loans = []; state.calendarNotes = [];
     renderAll();
   });
 }
@@ -1093,6 +1246,15 @@ function renderHeader(){
   navL.setAttribute("aria-label", "借品清單，目前共 " + unret + " 筆");
   var search = document.getElementById("searchInput");
   search.setAttribute("aria-label", state.mainView === "loans" ? "搜尋借品" : "搜尋產品");
+  var calBtn = document.getElementById("calendarBtn");
+  calBtn.hidden = state.mainView !== "samples";
+  var thisMonthNotes = state.calendarNotes.filter(function(n){
+    return (n.noteType === "month" ? n.month : n.date.slice(0, 7)) === state.today.slice(0, 7);
+  }).length;
+  calBtn.innerHTML = ICONS.calendar + "月曆" +
+    (thisMonthNotes > 0 ? '<span class="cnt">' + thisMonthNotes + "</span>" : "");
+  calBtn.setAttribute("aria-label", "開啟月曆記事" +
+    (thisMonthNotes > 0 ? "，本月共 " + thisMonthNotes + " 則記事" : ""));
   var addBtn = document.getElementById("addBtn");
   addBtn.innerHTML = ICONS.plus + (state.mainView === "loans" ? "新增借品" : "新增產品");
   addBtn.disabled = state.busy || state.loading || Boolean(state.loadError);
@@ -1733,9 +1895,521 @@ function buildAddLoanForm(){
   return form;
 }
 
+/* ================= 月曆記事 =================
+   獨立的一般記事，不綁產品、不顯示檔期或借品資訊。
+   兩種記事：noteType='month'（本月可能發生，只綁月份）、
+   noteType='date'（確切日期，顯示在該日格子裡）。 */
+function calMonthKey(year, month){
+  return year + "-" + String(month).padStart(2, "0");
+}
+function calViewedMonthKey(){
+  return calMonthKey(state.calendarYear, state.calendarMonth);
+}
+function calNoteMonthKey(note){
+  return note.noteType === "month" ? note.month : note.date.slice(0, 7);
+}
+function calMonthNotes(monthKey){
+  return state.calendarNotes
+    .filter(function(n){ return n.noteType === "month" && n.month === monthKey; })
+    .sort(function(a, b){ return a.seq - b.seq; });
+}
+function calDateNotes(iso){
+  return state.calendarNotes
+    .filter(function(n){ return n.noteType === "date" && n.date === iso; })
+    .sort(function(a, b){ return a.seq - b.seq; });
+}
+function calWeekdayName(iso){
+  var p = iso.split("-").map(Number);
+  return ["日", "一", "二", "三", "四", "五", "六"][new Date(p[0], p[1] - 1, p[2]).getDay()];
+}
+function setCalendarView(year, month, preferredISO){
+  state.calendarYear = year;
+  state.calendarMonth = month;
+  var key = calMonthKey(year, month);
+  if (preferredISO && preferredISO.slice(0, 7) === key) state.calendarSelectedDate = preferredISO;
+  else if (state.today.slice(0, 7) === key) state.calendarSelectedDate = state.today;
+  else state.calendarSelectedDate = toISODate(year, month, 1);
+}
+function shiftCalendarView(delta){
+  var next = new Date(state.calendarYear, state.calendarMonth - 1 + delta, 1);
+  setCalendarView(next.getFullYear(), next.getMonth() + 1, null);
+}
+function openCalendar(){
+  if (state.calendarOpen) return;
+  guardUnsaved(function(){
+    var p = state.today.split("-").map(Number);
+    setCalendarView(p[0], p[1], state.today);
+    state.calendarEditor = null;
+    state.calendarConfirmDeleteId = null;
+    state.calendarOpen = true;
+    renderAll();
+    var closeBtn = document.querySelector(".cal-close");
+    if (closeBtn) closeBtn.focus();
+  });
+}
+function closeCalendar(){
+  state.calendarOpen = false;
+  state.calendarEditor = null;
+  state.calendarConfirmDeleteId = null;
+  renderAll();
+  var btn = document.getElementById("calendarBtn");
+  if (btn && !btn.hidden) btn.focus();
+}
+function startAddCalendarNote(noteType, dateISOValue){
+  if (state.busy || state.loading || state.loadError || state.calendarEditor) return;
+  state.calendarConfirmDeleteId = null;
+  state.calendarEditor = {
+    id: null, seq: null, noteType: noteType,
+    month: calViewedMonthKey(),
+    date: dateISOValue || state.calendarSelectedDate || state.today,
+    text: "", error: "", focusText: true
+  };
+  renderAll();
+}
+function startEditCalendarNote(note){
+  if (state.busy || state.calendarEditor) return;
+  state.calendarConfirmDeleteId = null;
+  state.calendarEditor = {
+    id: note.id, seq: note.seq, noteType: note.noteType,
+    month: note.month || note.date.slice(0, 7) || calViewedMonthKey(),
+    date: note.date || state.calendarSelectedDate || state.today,
+    text: note.text, error: "", focusText: true
+  };
+  renderAll();
+}
+function cancelCalendarEditor(){
+  state.calendarEditor = null;
+  renderAll();
+}
+function saveCalendarNote(){
+  var draft = state.calendarEditor;
+  if (!draft || state.busy) return;
+  if (!draft.text.trim()) {
+    draft.error = "請填記事內容";
+    draft.focusText = true;
+    renderAll();
+    return;
+  }
+  if (draft.noteType === "date" && !dateISO(draft.date)) {
+    draft.error = "請選一個日期";
+    renderAll();
+    return;
+  }
+  if (draft.noteType === "month" && !/^\d{4}-(0[1-9]|1[0-2])$/.test(draft.month)) {
+    draft.error = "請選一個月份";
+    renderAll();
+    return;
+  }
+  var seq = draft.seq !== null && draft.seq !== undefined ? draft.seq
+    : state.calendarNotes.reduce(function(m, n){ return Math.max(m, n.seq); }, -1) + 1;
+  var note = {
+    id: draft.id || newUUID(), seq: seq, noteType: draft.noteType,
+    month: draft.noteType === "month" ? draft.month : "",
+    date: draft.noteType === "date" ? dateISO(draft.date) : "",
+    text: draft.text.trim()
+  };
+  state.busy = true;
+  setSaveState("saving");
+  renderAll();
+  var request = draft.id
+    ? sbUpdate(TABLE_PRE, note.id, calendarNoteData(note))
+    : sbInsert(TABLE_PRE, [{id: note.id, data: calendarNoteData(note)}], false);
+  request.then(function(){
+    var idx = state.calendarNotes.findIndex(function(n){ return n.id === note.id; });
+    if (idx >= 0) state.calendarNotes[idx] = note; else state.calendarNotes.push(note);
+    state.calendarEditor = null;
+    state.busy = false;
+    setSaveState("saved");
+    var key = calNoteMonthKey(note).split("-").map(Number);
+    setCalendarView(key[0], key[1], note.noteType === "date" ? note.date : state.calendarSelectedDate);
+    renderAll();
+  }).catch(function(err){
+    state.busy = false;
+    mutationFailed(err);
+    renderAll();
+  });
+}
+function deleteCalendarNote(id){
+  if (state.busy) return;
+  state.busy = true;
+  setSaveState("saving");
+  renderAll();
+  sbDelete(TABLE_PRE, [id]).then(function(){
+    state.calendarNotes = state.calendarNotes.filter(function(n){ return n.id !== id; });
+    state.calendarConfirmDeleteId = null;
+    if (state.calendarEditor && state.calendarEditor.id === id) state.calendarEditor = null;
+    state.busy = false;
+    setSaveState("saved");
+    renderAll();
+  }).catch(function(err){
+    state.busy = false;
+    mutationFailed(err);
+    renderAll();
+  });
+}
+
+function buildCalendarNoteItem(note){
+  var item = el('<li class="cal-note' + (note.noteType === "month" ? " month-note" : "") + '"></li>');
+  var text = el("<p></p>");
+  text.textContent = note.text;
+  item.appendChild(text);
+  var actions = el('<div class="cal-note-actions"></div>');
+  var locked = state.busy || Boolean(state.calendarEditor);
+  if (state.calendarConfirmDeleteId === note.id) {
+    actions.appendChild(el('<span class="cal-confirm-msg">確定刪除這則記事？</span>'));
+    actions.appendChild(el('<span class="spacer"></span>'));
+    var confirmBtn = el('<button type="button" class="btn-danger" data-confirm-delete>確定刪除</button>');
+    confirmBtn.disabled = state.busy;
+    confirmBtn.setAttribute("aria-label", "確定刪除記事：" + note.text);
+    confirmBtn.addEventListener("click", function(){ deleteCalendarNote(note.id); });
+    actions.appendChild(confirmBtn);
+    var cancelBtn = el('<button type="button" class="cal-mini-btn">取消</button>');
+    cancelBtn.disabled = state.busy;
+    cancelBtn.addEventListener("click", function(){
+      state.calendarConfirmDeleteId = null;
+      renderAll();
+    });
+    actions.appendChild(cancelBtn);
+  } else {
+    actions.appendChild(el('<span class="spacer"></span>'));
+    var editBtn = el('<button type="button" class="cal-mini-btn">編輯</button>');
+    editBtn.disabled = locked;
+    editBtn.setAttribute("aria-label", "編輯記事：" + note.text);
+    editBtn.addEventListener("click", function(){ startEditCalendarNote(note); });
+    actions.appendChild(editBtn);
+    var deleteBtn = el('<button type="button" class="cal-mini-btn danger">刪除</button>');
+    deleteBtn.disabled = locked;
+    deleteBtn.setAttribute("aria-label", "刪除記事：" + note.text);
+    deleteBtn.addEventListener("click", function(){
+      state.calendarConfirmDeleteId = note.id;
+      renderAll();
+      var btn = document.querySelector("[data-confirm-delete]");
+      if (btn) btn.focus();
+    });
+    actions.appendChild(deleteBtn);
+  }
+  item.appendChild(actions);
+  return item;
+}
+
+function buildCalendarEditor(){
+  var draft = state.calendarEditor;
+  var editor = el('<section class="cal-editor" aria-label="' +
+    (draft.id ? "編輯記事" : "新增記事") + '"></section>');
+  editor.appendChild(el("<h3>" + (draft.id ? "編輯記事" : "新增記事") + "</h3>"));
+
+  var typeField = el('<div class="field"><span>種類</span></div>');
+  var picker = el('<div class="seg cal-type-picker" role="group" aria-label="記事種類"></div>');
+  [{v: "month", label: "本月可能"}, {v: "date", label: "確切日期"}].forEach(function(item){
+    var btn = el('<button type="button" data-note-type="' + item.v + '">' + item.label + "</button>");
+    btn.setAttribute("aria-pressed", String(draft.noteType === item.v));
+    btn.disabled = state.busy;
+    btn.addEventListener("click", function(){
+      draft.noteType = item.v;
+      draft.error = "";
+      if (item.v === "date" && !draft.date) draft.date = state.calendarSelectedDate || state.today;
+      if (item.v === "month" && !draft.month) draft.month = calViewedMonthKey();
+      renderAll();
+      var next = document.querySelector('[data-note-type="' + item.v + '"]');
+      if (next) next.focus();
+    });
+    picker.appendChild(btn);
+  });
+  typeField.appendChild(picker);
+  editor.appendChild(typeField);
+
+  if (draft.noteType === "month") {
+    var monthField = el('<div class="field"><span>哪一個月</span></div>');
+    var stepper = el('<div class="cal-month-stepper"></div>');
+    var mp = draft.month.split("-").map(Number);
+    [-1, 1].forEach(function(delta, i){
+      var btn = el('<button type="button" class="cal-navbtn" data-month-step="' + delta + '">' +
+        (delta < 0 ? "‹" : "›") + "</button>");
+      btn.setAttribute("aria-label", delta < 0 ? "記事月份往前一個月" : "記事月份往後一個月");
+      btn.disabled = state.busy;
+      btn.addEventListener("click", function(){
+        var next = new Date(mp[0], mp[1] - 1 + delta, 1);
+        draft.month = calMonthKey(next.getFullYear(), next.getMonth() + 1);
+        draft.error = "";
+        renderAll();
+        var focusBtn = document.querySelector('[data-month-step="' + delta + '"]');
+        if (focusBtn) focusBtn.focus();
+      });
+      stepper.appendChild(btn);
+      if (i === 0) {
+        stepper.appendChild(el("<strong>" + mp[0] + " 年 " + mp[1] + " 月</strong>"));
+      }
+    });
+    monthField.appendChild(stepper);
+    monthField.appendChild(el(
+      '<p class="cal-hint">還沒確定哪一天、這個月可能會發生的事，會顯示在該月的「本月可能發生」清單。</p>'));
+    editor.appendChild(monthField);
+  } else {
+    var dateField = labeledDiv("哪一天",
+      createDateField(draft.date, "記事日期", function(iso){
+        draft.date = iso;
+        draft.error = "";
+      }));
+    dateField.appendChild(el(
+      '<p class="cal-hint">確切在這一天發生的事，會顯示在那天的月曆格子裡。</p>'));
+    editor.appendChild(dateField);
+  }
+
+  var textField = el('<label class="field"><span>記事內容</span></label>');
+  var textarea = el('<textarea class="field-input" rows="3" maxlength="1000"></textarea>');
+  textarea.setAttribute("aria-label", "記事內容");
+  textarea.placeholder = draft.noteType === "month"
+    ? "例：廠商這個月可能會送新樣品來"
+    : "例：下午兩點要去錄影";
+  textarea.value = draft.text;
+  textarea.disabled = state.busy;
+  textarea.addEventListener("input", function(){
+    draft.text = textarea.value;
+    if (draft.error && draft.text.trim()) {
+      draft.error = "";
+      var errEl = editor.querySelector(".form-error");
+      if (errEl) errEl.hidden = true;
+    }
+  });
+  textField.appendChild(textarea);
+  editor.appendChild(textField);
+
+  if (draft.error) {
+    var error = el('<p class="form-error" role="alert"></p>');
+    error.textContent = draft.error;
+    editor.appendChild(error);
+  }
+
+  var actions = el('<div class="form-actions"></div>');
+  var cancelBtn = el('<button type="button" class="btn-ghost">取消</button>');
+  cancelBtn.disabled = state.busy;
+  cancelBtn.addEventListener("click", cancelCalendarEditor);
+  actions.appendChild(cancelBtn);
+  var saveBtn = el('<button type="button" class="btn-primary">' +
+    (state.busy ? "儲存中…" : "儲存記事") + "</button>");
+  saveBtn.disabled = state.busy;
+  saveBtn.addEventListener("click", saveCalendarNote);
+  actions.appendChild(saveBtn);
+  editor.appendChild(actions);
+  return editor;
+}
+
+function renderCalendar(){
+  var wrap = document.getElementById("calendarWrap");
+  if (!state.calendarOpen) { wrap.innerHTML = ""; return; }
+  var existing = wrap.querySelector(".cal-modal");
+  var scrollTop = existing ? existing.scrollTop : 0;
+  wrap.innerHTML = "";
+
+  var backdrop = el('<div class="modal-backdrop cal-backdrop"></div>');
+  var modal = el('<section class="cal-modal" role="dialog" aria-modal="true" aria-labelledby="calTitle"></section>');
+  backdrop.appendChild(modal);
+  backdrop.addEventListener("click", function(e){
+    if (e.target === backdrop && !state.calendarEditor) closeCalendar();
+  });
+  modal.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    if (state.calendarEditor) cancelCalendarEditor(); else closeCalendar();
+  });
+
+  var top = el('<div class="cal-top"><div><h2 id="calTitle">月曆記事</h2>' +
+    '<p class="cal-sub">還沒定日期放「本月可能」，定好日期放進那天的格子。</p></div></div>');
+  var closeBtn = el('<button type="button" class="cal-close" aria-label="關閉月曆">✕</button>');
+  closeBtn.addEventListener("click", closeCalendar);
+  top.appendChild(closeBtn);
+  modal.appendChild(top);
+
+  var year = state.calendarYear, month = state.calendarMonth;
+  var viewedKey = calViewedMonthKey();
+  var isCurrentMonth = viewedKey === state.today.slice(0, 7);
+  var navRow = el('<div class="cal-navrow"></div>');
+  var prevBtn = el('<button type="button" class="cal-navbtn" data-cal-nav="-1" aria-label="上個月">‹</button>');
+  prevBtn.addEventListener("click", function(){
+    shiftCalendarView(-1);
+    renderAll();
+    var btn = document.querySelector('[data-cal-nav="-1"]');
+    if (btn) btn.focus();
+  });
+  navRow.appendChild(prevBtn);
+  navRow.appendChild(el('<span class="cal-month-title" aria-live="polite">' +
+    year + " 年 " + month + " 月</span>"));
+  var nextBtn = el('<button type="button" class="cal-navbtn" data-cal-nav="1" aria-label="下個月">›</button>');
+  nextBtn.addEventListener("click", function(){
+    shiftCalendarView(1);
+    renderAll();
+    var btn = document.querySelector('[data-cal-nav="1"]');
+    if (btn) btn.focus();
+  });
+  navRow.appendChild(nextBtn);
+  var todayBtn = el('<button type="button" class="cal-today-btn">回到本月</button>');
+  todayBtn.disabled = isCurrentMonth;
+  todayBtn.addEventListener("click", function(){
+    var p = state.today.split("-").map(Number);
+    setCalendarView(p[0], p[1], state.today);
+    renderAll();
+  });
+  navRow.appendChild(todayBtn);
+  modal.appendChild(navRow);
+
+  var addLocked = state.busy || state.loading || Boolean(state.loadError) ||
+    Boolean(state.calendarEditor);
+  var addRow = el('<div class="cal-addrow"></div>');
+  var addMonthBtn = el('<button type="button" class="cal-add-btn cal-add-month">' +
+    ICONS.plus + "本月可能</button>");
+  addMonthBtn.disabled = addLocked;
+  addMonthBtn.setAttribute("aria-label", "新增本月可能記事（" + year + " 年 " + month + " 月）");
+  addMonthBtn.addEventListener("click", function(){ startAddCalendarNote("month", null); });
+  addRow.appendChild(addMonthBtn);
+  var addDateBtn = el('<button type="button" class="cal-add-btn cal-add-date">' +
+    ICONS.plus + "確切日期</button>");
+  addDateBtn.disabled = addLocked;
+  addDateBtn.setAttribute("aria-label", "新增確切日期記事");
+  addDateBtn.addEventListener("click", function(){
+    startAddCalendarNote("date", state.calendarSelectedDate);
+  });
+  addRow.appendChild(addDateBtn);
+  addRow.appendChild(el('<span class="cal-legend" aria-hidden="true">' +
+    '<span><span class="swatch swatch-date"></span>確切日期</span>' +
+    '<span><span class="swatch swatch-month"></span>本月可能</span></span>'));
+  modal.appendChild(addRow);
+
+  if (state.calendarEditor) modal.appendChild(buildCalendarEditor());
+
+  if (state.loading || state.loadError) {
+    var banner = el('<div class="cal-state" role="status"></div>');
+    var bannerText = el("<p></p>");
+    bannerText.textContent = state.loading
+      ? "記事載入中…"
+      : "記事還沒載入（連不上 Supabase），先看月曆日期；重新連線後記事會出現。";
+    banner.appendChild(bannerText);
+    if (state.loadError) {
+      var retryBtn = el('<button type="button" class="btn-primary">重新連線</button>');
+      retryBtn.addEventListener("click", loadAll);
+      banner.appendChild(retryBtn);
+    }
+    modal.appendChild(banner);
+  }
+
+  var weekRow = el('<div class="cal-weekrow" aria-hidden="true">' +
+    ["日", "一", "二", "三", "四", "五", "六"].map(function(w, i){
+      return '<span' + (i === 0 ? ' class="sun"' : "") + ">" + w + "</span>";
+    }).join("") + "</div>");
+  modal.appendChild(weekRow);
+
+  var grid = el('<div class="cal-grid" role="group" aria-label="' +
+    year + " 年 " + month + ' 月月曆"></div>');
+  var firstWeekday = new Date(year, month - 1, 1).getDay();
+  var daysInMonth = new Date(year, month, 0).getDate();
+  var cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+  for (var i = 0; i < cellCount; i++) {
+    (function(offset){
+      var dayDate = new Date(year, month - 1, 1 - firstWeekday + offset);
+      var iso = toISODate(dayDate.getFullYear(), dayDate.getMonth() + 1, dayDate.getDate());
+      var inMonth = dayDate.getMonth() === month - 1;
+      var notes = calDateNotes(iso);
+      var isToday = iso === state.today;
+      var isSelected = iso === state.calendarSelectedDate;
+      var cell = el('<button type="button" class="cal-cell' +
+        (inMonth ? "" : " other") + (isToday ? " today" : "") +
+        (isSelected ? " selected" : "") + (dayDate.getDay() === 0 ? " sun" : "") + '"></button>');
+      cell.setAttribute("aria-pressed", String(isSelected));
+      cell.setAttribute("aria-label",
+        dayDate.getFullYear() + "年" + (dayDate.getMonth() + 1) + "月" + dayDate.getDate() +
+        "日，星期" + calWeekdayName(iso) + (isToday ? "，今天" : "") +
+        (notes.length > 0
+          ? "，" + notes.length + " 則記事：" + notes.map(function(n){ return n.text; }).join("；")
+          : "，沒有記事") +
+        "，點按查看這一天");
+      var html = '<span class="cal-daynum">' + dayDate.getDate() + "</span>";
+      var shown = notes.length > 3 ? notes.slice(0, 2) : notes;
+      shown.forEach(function(note){
+        html += '<span class="cal-chip">' + esc(note.text) + "</span>";
+      });
+      if (notes.length > shown.length) {
+        html += '<span class="cal-chip more">＋' + (notes.length - shown.length) + " 則</span>";
+      }
+      cell.innerHTML = html;
+      cell.addEventListener("click", function(){
+        if (!inMonth) {
+          setCalendarView(dayDate.getFullYear(), dayDate.getMonth() + 1, iso);
+        } else {
+          state.calendarSelectedDate = iso;
+        }
+        renderAll();
+        if (window.innerWidth < 760) {
+          var panel = document.getElementById("calDayPanel");
+          if (panel) panel.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start"
+          });
+        }
+      });
+      grid.appendChild(cell);
+    })(i);
+  }
+  modal.appendChild(grid);
+
+  var panels = el('<div class="cal-panels"></div>');
+
+  var monthNotes = calMonthNotes(viewedKey);
+  var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月可能發生記事"></section>');
+  var monthHead = el('<div class="cal-panel-head"><h3>本月可能發生</h3>' +
+    '<span class="cal-count">' + monthNotes.length + " 則</span></div>");
+  var monthAddBtn = el('<button type="button" class="cal-panel-add cal-add-month">＋ 新增</button>');
+  monthAddBtn.disabled = addLocked;
+  monthAddBtn.setAttribute("aria-label", "新增 " + year + " 年 " + month + " 月的本月可能記事");
+  monthAddBtn.addEventListener("click", function(){ startAddCalendarNote("month", null); });
+  monthHead.appendChild(monthAddBtn);
+  monthPanel.appendChild(monthHead);
+  monthPanel.appendChild(el('<p class="cal-panel-sub">' + year + " 年 " + month +
+    " 月裡還沒確定哪一天、可能會發生的事。</p>"));
+  if (monthNotes.length === 0) {
+    monthPanel.appendChild(el('<p class="cal-empty">這個月還沒有「本月可能」的記事。</p>'));
+  } else {
+    var monthList = el('<ul class="cal-note-list"></ul>');
+    monthNotes.forEach(function(note){ monthList.appendChild(buildCalendarNoteItem(note)); });
+    monthPanel.appendChild(monthList);
+  }
+  panels.appendChild(monthPanel);
+
+  var selectedISO = state.calendarSelectedDate;
+  var dayNotes = calDateNotes(selectedISO);
+  var dayPanel = el('<section class="cal-panel" id="calDayPanel" aria-label="選取日期記事"></section>');
+  var dayHead = el('<div class="cal-panel-head"><h3>' + esc(formatDate(selectedISO)) +
+    "（週" + calWeekdayName(selectedISO) + "）" +
+    (selectedISO === state.today ? "・今天" : "") + '</h3>' +
+    '<span class="cal-count">' + dayNotes.length + " 則</span></div>");
+  var dayAddBtn = el('<button type="button" class="cal-panel-add cal-add-date">＋ 新增這天</button>');
+  dayAddBtn.disabled = addLocked;
+  dayAddBtn.setAttribute("aria-label", "新增 " + formatDate(selectedISO) + " 的記事");
+  dayAddBtn.addEventListener("click", function(){ startAddCalendarNote("date", selectedISO); });
+  dayHead.appendChild(dayAddBtn);
+  dayPanel.appendChild(dayHead);
+  dayPanel.appendChild(el('<p class="cal-panel-sub">確切在這一天發生的事，點月曆格子可以換一天。</p>'));
+  if (dayNotes.length === 0) {
+    dayPanel.appendChild(el('<p class="cal-empty">這一天還沒有記事。</p>'));
+  } else {
+    var dayList = el('<ul class="cal-note-list"></ul>');
+    dayNotes.forEach(function(note){ dayList.appendChild(buildCalendarNoteItem(note)); });
+    dayPanel.appendChild(dayList);
+  }
+  panels.appendChild(dayPanel);
+  modal.appendChild(panels);
+
+  wrap.appendChild(backdrop);
+  modal.scrollTop = scrollTop;
+  if (state.calendarEditor && state.calendarEditor.focusText) {
+    state.calendarEditor.focusText = false;
+    var textarea = modal.querySelector(".cal-editor textarea");
+    if (textarea) textarea.focus();
+  }
+}
+
 /* ================= 操作 ================= */
 function renderAll(){
   renderHeader();
+  renderCalendar();
   renderError();
   renderSection();
   renderAddForm();
@@ -1747,6 +2421,9 @@ function switchMain(next){
   if (next === state.mainView) return;
   guardUnsaved(function(){
     state.mainView = next;
+    state.calendarOpen = false;
+    state.calendarEditor = null;
+    state.calendarConfirmDeleteId = null;
     resetListState();
     renderAll();
   });
@@ -1951,15 +2628,19 @@ function isEditingFocus(){
   var active = document.activeElement;
   if (!active || !active.closest) return false;
   if (!/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return false;
-  return Boolean(active.closest(".editor, .add-form"));
+  return Boolean(active.closest(".editor, .add-form, .cal-modal"));
+}
+function isUserEditing(){
+  return anyDirty() || isEditingFocus() || Boolean(state.calendarEditor) ||
+    Boolean(state.calendarConfirmDeleteId);
 }
 function realtimeDefer(){
-  return state.loading || state.busy || anyDirty() || isEditingFocus();
+  return state.loading || state.busy || isUserEditing();
 }
 function queueRealtimeReload(kind, knownChange){
   if (kind === "pre" || kind === "both") pendingRealtime.pre = true;
   if (kind === "loan" || kind === "both") pendingRealtime.loan = true;
-  if (knownChange && (anyDirty() || isEditingFocus()) && !pendingToastShown) {
+  if (knownChange && isUserEditing() && !pendingToastShown) {
     pendingToastShown = true;
     showToast("有同事更新了資料。你正在編輯，先保留你的內容，保存或放棄修改後會自動套用新資料。");
   }
@@ -1989,11 +2670,15 @@ function applyPendingRealtime(){
   pendingToastShown = false;
   kinds.forEach(reloadRealtimeKind);
 }
-function canonicalList(kind, rows){
+function canonicalList(kind, rows, notes){
   var dataOf = kind === "loan" ? loanData : preData;
-  return JSON.stringify(rows.slice()
-    .sort(function(a, b){ return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; })
-    .map(function(r){ return [r.id, dataOf(r)]; }));
+  function canon(list, fn){
+    return list.slice()
+      .sort(function(a, b){ return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; })
+      .map(function(r){ return [r.id, fn(r)]; });
+  }
+  if (kind === "loan") return JSON.stringify(canon(rows, dataOf));
+  return JSON.stringify({rows: canon(rows, preData), notes: canon(notes || [], calendarNoteData)});
 }
 function reloadRealtimeKind(kind){
   if (realtimeReloading[kind]) { pendingRealtime[kind] = true; return; }
@@ -2002,16 +2687,19 @@ function reloadRealtimeKind(kind){
   /* 直接查表、不種入範例資料：同事把資料全刪掉時也要如實顯示空清單。 */
   sbList(isLoan ? TABLE_LOAN : TABLE_PRE).then(function(records){
     realtimeReloading[kind] = false;
-    var next = (records || []).map(isLoan ? normalizeLoan : normalizePre);
+    var preSplit = isLoan ? null : splitPreRecords(records);
+    var next = isLoan ? (records || []).map(normalizeLoan) : preSplit.rows;
+    var nextNotes = isLoan ? null : preSplit.notes;
     var current = isLoan ? state.loans : state.rows;
-    if (canonicalList(kind, next) === canonicalList(kind, current)) {
+    if (canonicalList(kind, next, nextNotes) ===
+        canonicalList(kind, current, isLoan ? null : state.calendarNotes)) {
       schedulePendingRealtime();
       return;
     }
     /* 抓取期間使用者可能已開始編輯：套用前再檢查一次，不要覆蓋輸入中內容。 */
     if (realtimeDefer()) {
       pendingRealtime[kind] = true;
-      if ((anyDirty() || isEditingFocus()) && !pendingToastShown) {
+      if (isUserEditing() && !pendingToastShown) {
         pendingToastShown = true;
         showToast("有同事更新了資料。你正在編輯，先保留你的內容，保存或放棄修改後會自動套用新資料。");
       }
@@ -2036,6 +2724,11 @@ function reloadRealtimeKind(kind){
       }
     } else {
       state.rows = next;
+      state.calendarNotes = nextNotes;
+      if (state.calendarConfirmDeleteId &&
+          !nextNotes.some(function(n){ return n.id === state.calendarConfirmDeleteId; })) {
+        state.calendarConfirmDeleteId = null;
+      }
       state.selectedIds = new Set(Array.from(state.selectedIds).filter(function(id){
         return next.some(function(r){ return r.id === id; });
       }));
@@ -2188,6 +2881,7 @@ document.addEventListener("focusout", function(){
 document.getElementById("navSamples").addEventListener("click", function(){ switchMain("samples"); });
 document.getElementById("navLoans").addEventListener("click", function(){ switchMain("loans"); });
 document.getElementById("addBtn").addEventListener("click", toggleAddForm);
+document.getElementById("calendarBtn").addEventListener("click", openCalendar);
 document.getElementById("searchInput").addEventListener("input", function(e){
   state.search = e.target.value;
   renderListToolbar();
