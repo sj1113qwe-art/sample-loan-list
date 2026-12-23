@@ -1458,8 +1458,8 @@ function buildPreCard(row, index){
     '<span class="card-name">' + esc(displayName) + '</span>' +
     '<span class="status-pill pill-' + row.status + '"><span class="dot" aria-hidden="true"></span>' +
       STATUS_LABEL[row.status] + '</span>' +
-    '<span class="card-meta">找到 ' + foundTotal(row) + '／需求 ' +
-      (row.neededQty === null ? "未填" : row.neededQty) + '</span>' +
+    (row.neededQty !== null ? '<span class="qty-chip">需求 ' + row.neededQty + '</span>' : "") +
+    '<span class="card-meta">找到 ' + foundTotal(row) + '</span>' +
     '<span class="card-meta">存放位置：' + esc(storage || "無") + '</span>' +
     (row.note.trim() ? '<span class="card-meta">備註：' + esc(row.note.trim()) + '</span>' : "") +
     '<span class="chevron" aria-hidden="true">' + ICONS.chevron + '</span>';
