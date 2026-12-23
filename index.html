@@ -299,7 +299,7 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
   font-size:.875rem;font-weight:700;color:var(--accent)}
 .cal-today-btn:hover:not(:disabled){background:var(--accent-soft)}
 .cal-addrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
-/* 「本月預排」標題旁的＋按鈕：點了在面板內展開新增記事下拉表單 */
+/* 「本月大事」標題旁的＋按鈕：點了在面板內展開新增記事下拉表單 */
 .cal-panel-add{display:grid;place-items:center;flex-shrink:0;width:2.25rem;height:2.25rem;
   border-radius:999px;background:var(--warn-bg);color:var(--warn)}
 .cal-panel-add svg{transition:transform .2s ease}
@@ -387,7 +387,7 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
 .cal-confirm-msg{font-size:.875rem;font-weight:700;color:var(--danger)}
 .cal-empty{margin-top:.75rem;border:1px dashed var(--border);border-radius:.875rem;
   padding:1rem .75rem;text-align:center;font-size:.9375rem;color:var(--dim)}
-/* 新增／編輯記事：點「本月預排」旁的＋在面板內、點月曆格子在該週下方
+/* 新增／編輯記事：點「本月大事」旁的＋在面板內、點月曆格子在該週下方
    就地展開的下拉表單，緊湊一小塊；種類與月份都是下拉選單。 */
 .cal-editor{position:relative;margin-top:.625rem;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
   border-radius:1rem;padding:.75rem;background:var(--surface);
@@ -2011,7 +2011,7 @@ function closeCalendar(){
   var btn = document.getElementById("calendarBtn");
   if (btn && !btn.hidden) btn.focus();
 }
-/* anchor 記住表單是從哪裡展開的（「本月預排」旁的＋、月曆格子或某則記事），
+/* anchor 記住表單是從哪裡展開的（「本月大事」旁的＋、月曆格子或某則記事），
    下拉表單就貼在那裡下方；再點一次同一顆按鈕／同一格就收合。 */
 function startAddCalendarNote(noteType, dateISOValue, anchor){
   if (state.busy || state.loading || state.loadError) return;
@@ -2362,7 +2362,7 @@ function renderCalendar(){
   navRow.appendChild(todayBtn);
   modal.appendChild(navRow);
 
-  /* 下拉表單貼在觸發它的位置下方（anchor）：「本月預排」旁的＋在該面板內、
+  /* 下拉表單貼在觸發它的位置下方（anchor）：「本月大事」旁的＋在該面板內、
      面板記事在該則下方、月曆格子在該格所在那一週下方；若編輯中的記事已不在
      目前畫面（換了月份／日期），表單退回圖例列下方，不會消失。 */
   var editorAnchor = state.calendarEditor ? state.calendarEditor.anchor : null;
@@ -2417,17 +2417,17 @@ function renderCalendar(){
     btn.disabled = state.busy || state.loading || Boolean(state.loadError) ||
       (Boolean(state.calendarEditor) && !isOpen);
   }
-  /* 「本月預排」面板放在月份切換列之下、格子區之上；確切日期記事直接
+  /* 「本月大事」面板放在月份切換列之下、格子區之上；確切日期記事直接
      顯示在格子裡，不另設當日面板。 */
   var panels = el('<div class="cal-panels"></div>');
 
-  var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月預排記事"></section>');
-  var monthHead = el('<div class="cal-panel-head"><h3>本月預排</h3>' +
+  var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月大事記事"></section>');
+  var monthHead = el('<div class="cal-panel-head"><h3>本月大事</h3>' +
     '<span class="cal-count">' + monthNotes.length + " 則</span></div>");
   var addMonthBtn = el('<button type="button" class="cal-panel-add">' + ICONS.plus + "</button>");
   setupAddBtn(addMonthBtn, "top-month");
-  addMonthBtn.title = "新增本月預排記事";
-  addMonthBtn.setAttribute("aria-label", "新增本月預排記事（" + year + " 年 " + month + " 月）");
+  addMonthBtn.title = "新增本月大事記事";
+  addMonthBtn.setAttribute("aria-label", "新增本月大事記事（" + year + " 年 " + month + " 月）");
   addMonthBtn.addEventListener("click", function(){
     startAddCalendarNote("month", null, "top-month");
   });
@@ -2449,7 +2449,7 @@ function renderCalendar(){
   modal.appendChild(panels);
 
   var addRow = el('<div class="cal-addrow"></div>');
-  /* 新增本月預排點面板標題旁的＋；確切日期記事直接點月曆格子展開表單，
+  /* 新增本月大事點面板標題旁的＋；確切日期記事直接點月曆格子展開表單，
      這列只剩圖例。 */
   addRow.appendChild(el('<span class="cal-legend" aria-hidden="true">' +
     '<span><span class="swatch swatch-date"></span>確切日期</span>' +
@@ -2474,11 +2474,11 @@ function renderCalendar(){
 
   /* 本月可能記事直接掛在格子區上方橫跨整月的一列；每則標籤右邊有
      鉛筆（編輯，展開下方下拉表單）與 ✕（刪除，先在標籤上確認）兩顆小按鈕。
-     上方「本月預排」面板只顯示文字，點記事本身開編輯表單、表單內可刪。 */
+     上方「本月大事」面板只顯示文字，點記事本身開編輯表單、表單內可刪。 */
   if (monthNotes.length > 0) {
     var strip = el('<div class="cal-month-strip" role="group" aria-label="' +
-      year + " 年 " + month + ' 月本月預排記事"></div>');
-    strip.appendChild(el('<span class="cal-month-strip-label"><span class="dot"></span>本月預排</span>'));
+      year + " 年 " + month + ' 月本月大事記事"></div>');
+    strip.appendChild(el('<span class="cal-month-strip-label"><span class="dot"></span>本月大事</span>'));
     monthNotes.forEach(function(note){
       var locked = state.busy || Boolean(state.calendarEditor);
       var confirming = !state.calendarEditor && state.calendarConfirmDeleteId === note.id;
@@ -2497,7 +2497,7 @@ function renderCalendar(){
         var confirmBtn = el('<button type="button" class="btn-danger cal-chip-confirm" ' +
           'data-strip-confirm-delete="' + note.id + '">確定刪除</button>');
         confirmBtn.disabled = state.busy;
-        confirmBtn.setAttribute("aria-label", "確定刪除本月預排記事：" + note.text);
+        confirmBtn.setAttribute("aria-label", "確定刪除本月大事記事：" + note.text);
         confirmBtn.addEventListener("click", function(){ deleteCalendarNote(note.id); });
         chip.appendChild(confirmBtn);
         var cancelBtn = el('<button type="button" class="cal-chip-confirm cancel">取消</button>');
@@ -2518,7 +2518,7 @@ function renderCalendar(){
         editBtn.disabled = locked;
         editBtn.title = "編輯這則記事";
         editBtn.setAttribute("data-cal-anchor", "strip:" + note.id);
-        editBtn.setAttribute("aria-label", "編輯本月預排記事：" + note.text);
+        editBtn.setAttribute("aria-label", "編輯本月大事記事：" + note.text);
         editBtn.addEventListener("click", function(){
           startEditCalendarNote(note, "strip:" + note.id);
         });
@@ -2529,7 +2529,7 @@ function renderCalendar(){
           'stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>');
         deleteBtn.disabled = locked;
         deleteBtn.title = "刪除這則記事";
-        deleteBtn.setAttribute("aria-label", "刪除本月預排記事：" + note.text);
+        deleteBtn.setAttribute("aria-label", "刪除本月大事記事：" + note.text);
         deleteBtn.addEventListener("click", function(){
           if (state.busy || state.calendarEditor) return;
           state.calendarConfirmDeleteId = note.id;
