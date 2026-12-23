@@ -299,39 +299,41 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
   font-size:.875rem;font-weight:700;color:var(--accent)}
 .cal-today-btn:hover:not(:disabled){background:var(--accent-soft)}
 .cal-addrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
-.cal-add-btn{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.5625rem 1rem;
-  font-size:.9375rem;font-weight:800}
-.cal-add-btn svg{vertical-align:-2px}
-.cal-add-month{background:var(--warn-bg);color:var(--warn)}
-.cal-add-btn:hover:not(:disabled){filter:brightness(1.06)}
+/* 「本月預排」標題旁的＋按鈕：點了在面板內展開新增記事下拉表單 */
+.cal-panel-add{display:grid;place-items:center;flex-shrink:0;width:2.25rem;height:2.25rem;
+  border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+.cal-panel-add svg{transition:transform .2s ease}
+.cal-panel-add:hover:not(:disabled){filter:brightness(1.06)}
+.cal-panel-add.is-open{box-shadow:inset 0 0 0 2px currentColor}
+.cal-panel-add.is-open svg{transform:rotate(45deg)}
 .cal-legend{margin-left:auto;display:flex;flex-wrap:wrap;gap:.75rem;font-size:.8125rem;color:var(--dim)}
 .cal-legend span{display:inline-flex;align-items:center;gap:.3125rem}
 .cal-legend .swatch{width:.75rem;height:.75rem;border-radius:.25rem;flex-shrink:0}
 .cal-legend .swatch-date{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .cal-legend .swatch-month{background:var(--warn-bg);box-shadow:inset 0 0 0 1px var(--highlight)}
-.cal-month-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;margin-top:.75rem;
-  border:1px solid color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:.875rem;
-  background:color-mix(in srgb,var(--warn-bg) 55%,transparent);padding:.5rem .625rem}
-.cal-month-strip-label{display:inline-flex;align-items:center;gap:.3125rem;flex-shrink:0;
-  font-size:.8125rem;font-weight:800;color:var(--warn)}
-.cal-month-strip-label .dot{width:.5rem;height:.5rem;border-radius:999px;background:var(--highlight)}
+.cal-month-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem;
+  border:1px solid color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:1rem;
+  background:color-mix(in srgb,var(--warn-bg) 55%,transparent);padding:.625rem .75rem}
+.cal-month-strip-label{display:inline-flex;align-items:center;gap:.375rem;flex-shrink:0;
+  font-size:1rem;font-weight:900;color:var(--warn)}
+.cal-month-strip-label .dot{width:.625rem;height:.625rem;border-radius:999px;background:var(--highlight)}
 .cal-month-chip{display:inline-flex;align-items:center;gap:.125rem;max-width:100%;min-width:0;
   border:1px solid color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:999px;
-  background:var(--surface);color:var(--text);padding:.1875rem .25rem .1875rem .75rem;
-  font-size:.875rem;font-weight:700;line-height:1.35}
+  background:var(--surface);color:var(--text);padding:.3125rem .375rem .3125rem .9375rem;
+  font-size:1.0625rem;font-weight:800;line-height:1.4}
 .cal-month-chip:hover{background:var(--warn-bg)}
 .cal-month-chip.is-confirming{border-color:color-mix(in srgb,var(--danger) 55%,transparent);
   background:var(--danger-bg)}
 .cal-month-chip-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .cal-month-chip.is-confirming .cal-month-chip-text{cursor:default;color:var(--danger)}
-.cal-chip-icon{display:grid;place-items:center;flex-shrink:0;width:2rem;height:2rem;min-height:2rem;
+.cal-chip-icon{display:grid;place-items:center;flex-shrink:0;width:2.25rem;height:2.25rem;min-height:2.25rem;
   border-radius:999px;color:var(--dim)}
-.cal-chip-icon svg{width:15px;height:15px;pointer-events:none}
+.cal-chip-icon svg{width:17px;height:17px;pointer-events:none}
 .cal-chip-icon:hover:not(:disabled){background:var(--surface);color:var(--accent)}
 .cal-chip-icon.danger:hover:not(:disabled){background:var(--danger-bg);color:var(--danger)}
 .cal-chip-icon:disabled{opacity:.4;cursor:default}
-.cal-chip-confirm{flex-shrink:0;border-radius:999px;padding:.3125rem .75rem;min-height:2rem;
-  font-size:.8125rem;font-weight:800}
+.cal-chip-confirm{flex-shrink:0;border-radius:999px;padding:.375rem .875rem;min-height:2.25rem;
+  font-size:.9375rem;font-weight:800}
 .cal-chip-confirm.cancel{background:transparent;color:var(--dim)}
 .cal-chip-confirm.cancel:hover:not(:disabled){background:var(--surface);color:var(--text)}
 .cal-weekrow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3125rem}
@@ -388,13 +390,8 @@ main{padding-top:1.25rem;padding-bottom:2.5rem}
 .cal-confirm-msg{font-size:.875rem;font-weight:700;color:var(--danger)}
 .cal-empty{margin-top:.75rem;border:1px dashed var(--border);border-radius:.875rem;
   padding:1rem .75rem;text-align:center;font-size:.9375rem;color:var(--dim)}
-/* 新增／編輯記事：點「＋本月大事」在按鈕下方、點月曆格子在該週下方
+/* 新增／編輯記事：點「本月預排」旁的＋在面板內、點月曆格子在該週下方
    就地展開的下拉表單，緊湊一小塊；種類與月份都是下拉選單。 */
-.cal-add-btn .chev{display:inline-grid;place-items:center;margin-left:.125rem;
-  transition:transform .2s ease}
-.cal-add-btn .chev svg{width:14px;height:14px;margin:0;vertical-align:0}
-.cal-add-btn.is-open .chev{transform:rotate(180deg)}
-.cal-add-btn.is-open{box-shadow:inset 0 0 0 2px currentColor}
 .cal-editor{position:relative;margin-top:.625rem;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
   border-radius:1rem;padding:.75rem;background:var(--surface);
   box-shadow:0 14px 34px rgba(11,60,93,.18);
@@ -2019,7 +2016,7 @@ function closeCalendar(){
   var btn = document.getElementById("calendarBtn");
   if (btn && !btn.hidden) btn.focus();
 }
-/* anchor 記住表單是從哪裡展開的（「＋本月大事」按鈕、月曆格子或某則記事），
+/* anchor 記住表單是從哪裡展開的（「本月預排」旁的＋、月曆格子或某則記事），
    下拉表單就貼在那裡下方；再點一次同一顆按鈕／同一格就收合。 */
 function startAddCalendarNote(noteType, dateISOValue, anchor){
   if (state.busy || state.loading || state.loadError) return;
@@ -2370,9 +2367,9 @@ function renderCalendar(){
   navRow.appendChild(todayBtn);
   modal.appendChild(navRow);
 
-  /* 下拉表單貼在觸發它的位置下方（anchor）：「＋本月大事」在新增列下方、
+  /* 下拉表單貼在觸發它的位置下方（anchor）：「本月預排」旁的＋在該面板內、
      面板記事在該則下方、月曆格子在該格所在那一週下方；若編輯中的記事已不在
-     目前畫面（換了月份／日期），表單退回上方新增列下方，不會消失。 */
+     目前畫面（換了月份／日期），表單退回圖例列下方，不會消失。 */
   var editorAnchor = state.calendarEditor ? state.calendarEditor.anchor : null;
   var monthNotes = calMonthNotes(viewedKey);
   var selectedISO = state.calendarSelectedDate;
@@ -2417,7 +2414,6 @@ function renderCalendar(){
       parent.appendChild(editorEl);
     }
   }
-  var chevHtml = '<span class="chev" aria-hidden="true">' + ICONS.chevron + "</span>";
   function setupAddBtn(btn, anchor){
     var isOpen = Boolean(state.calendarEditor && !state.calendarEditor.id &&
       editorAnchor === anchor);
@@ -2434,7 +2430,17 @@ function renderCalendar(){
   var monthPanel = el('<section class="cal-panel" id="calMonthPanel" aria-label="本月預排記事"></section>');
   var monthHead = el('<div class="cal-panel-head"><h3>本月預排</h3>' +
     '<span class="cal-count">' + monthNotes.length + " 則</span></div>");
+  var addMonthBtn = el('<button type="button" class="cal-panel-add">' + ICONS.plus + "</button>");
+  setupAddBtn(addMonthBtn, "top-month");
+  addMonthBtn.title = "新增本月預排記事";
+  addMonthBtn.setAttribute("aria-label", "新增本月預排記事（" + year + " 年 " + month + " 月）");
+  addMonthBtn.addEventListener("click", function(){
+    startAddCalendarNote("month", null, "top-month");
+  });
+  monthHead.appendChild(addMonthBtn);
   monthPanel.appendChild(monthHead);
+  /* 點標題旁的＋：新增表單就地展開在面板標題下方。 */
+  if (editorAnchor === "top-month") placeEditor(monthPanel, null);
   if (monthNotes.length === 0) {
     monthPanel.appendChild(el('<p class="cal-empty">這個月還沒有「本月可能」的記事。</p>'));
   } else {
@@ -2468,15 +2474,8 @@ function renderCalendar(){
   modal.appendChild(panels);
 
   var addRow = el('<div class="cal-addrow"></div>');
-  var addMonthBtn = el('<button type="button" class="cal-add-btn cal-add-month">' +
-    ICONS.plus + "本月大事" + chevHtml + "</button>");
-  setupAddBtn(addMonthBtn, "top-month");
-  addMonthBtn.setAttribute("aria-label", "新增本月大事記事（" + year + " 年 " + month + " 月）");
-  addMonthBtn.addEventListener("click", function(){
-    startAddCalendarNote("month", null, "top-month");
-  });
-  addRow.appendChild(addMonthBtn);
-  /* 確切日期記事不用按鈕：直接點月曆格子就在那天展開新增表單。 */
+  /* 新增本月預排點面板標題旁的＋；確切日期記事直接點月曆格子展開表單，
+     這列只剩圖例。 */
   addRow.appendChild(el('<span class="cal-legend" aria-hidden="true">' +
     '<span><span class="swatch swatch-date"></span>確切日期</span>' +
     '<span><span class="swatch swatch-month"></span>本月可能</span></span>'));
